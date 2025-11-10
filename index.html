@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="Polarization-guided Gaussian Splatting for Accurate Geometry Recovery.">
+  <meta name="keywords" content="3D Reconstruction, Gaussian Splatting, Mesh Extraction, Polarization">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PolarGS: Polarimetric Cues for Ambiguity-Free Gaussian Splatting with Accurate Geometry Recovery</title>
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PYVRSFMDRL"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+
+    gtag('js', new Date());
+
+    gtag('config', 'G-PYVRSFMDRL');
+  </script>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
+        rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
+  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="icon" href="data:image/svg+xml,
+    <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>
+      <rect width='100%' height='100%' fill='white'/>
+      <text x='50%' y='50%' font-size='40' text-anchor='middle' dominant-baseline='central' fill='black'>PGS</text>
+    </svg>
+  ">
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script src="./static/js/bulma-carousel.min.js"></script>
+  <script src="./static/js/bulma-slider.min.js"></script>
+  <script src="./static/js/index.js"></script>
+</head>
+<body>
+
+<nav class="navbar" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
+      <a class="navbar-item" href="https://superkeaibb.github.io/">
+      <span class="icon">
+          <i class="fas fa-home"></i>
+      </span>
+      </a>
+
+      <div class="navbar-item has-dropdown is-hoverable">
+        <a class="navbar-link">
+          More Research
+        </a>
+        <div class="navbar-dropdown">
+          <a class="navbar-item" href="https://superkeaibb.github.io/PolarGS">
+            PolarGS
+          </a>
+          <a class="navbar-item" href="https://superkeaibb.github.io/TGA">
+            TGA
+          </a>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</nav>
+
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">PolarGS: Polarimetric Cues for Ambiguity-Free Gaussian Splatting with Accurate Geometry Recovery</h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">
+              <a href="https://superkeaibb.github.io">Bo Guo</a><sup>1</sup>,</span>
+            <span class="author-block">
+              <a href="https://wensijia.work">Sijia Wen</a><sup>1 &dagger; </sup>,</span>
+            <span class="author-block">
+              <a href="https://zhao1f.github.io/">Yifan Zhao</a><sup>2</sup>,
+            </span>
+            <span class="author-block">
+              <a href="http://cvteam.net/members/lijia/upload/index.html">Jia Li</a><sup>2</sup>,
+            </span>
+            <span class="author-block">
+              <a href="https://baike.baidu.com/item/%E9%83%91%E5%BF%97%E6%98%8E/69251">Zhiming Zheng</a><sup>1</sup>,
+            </span>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><sup>1</sup>Beijing Advanced Innovation Center for Future Blockchain and Privacy Computing, <br> School of Artificial Intelligence, Beihang University</span>
+            <span class="author-block"><sup>2</sup>State Key Laboratory of Virtual Reality Technology and Systems, SCSE&QRI, Beihang University</span>
+          </div>
+
+          <div class="is-size-6">
+            <span>(<sup>†</sup>Corresponding author)</span>
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <!-- PDF Link -->
+              <span class="link-block">
+                <a href="static/pdf/polargs.pdf"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                    <i class="fas fa-file-pdf"></i>
+                  </span>
+                  <span>Paper</span>
+                </a>
+              </span>
+
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+        <img id="teaser" src="./static/images/teaser.png" alt="teaser" style="height:100%; object-fit:cover;">
+      <h2 class="subtitle has-text-centered">
+        Example results of our <b></b>PolarGS</b>. Our method not only produces faithful geometry in photometrically ambiguous regions, but can also serve as a plug-and-play module to improve 3DGS-based surface reconstruction pipelines.
+      </h2>
+    </div>
+  </div>
+</section>
+
+
+<!--<section class="hero is-light is-small">-->
+<!--  <div class="hero-body">-->
+<!--    <div class="container">-->
+<!--      <div id="results-carousel" class="carousel results-carousel">-->
+<!--        <div class="item item-steve">-->
+<!--          <video poster="" id="steve" autoplay controls muted loop playsinline height="100%">-->
+<!--            <source src="./static/videos/steve.mp4"-->
+<!--                    type="video/mp4">-->
+<!--          </video>-->
+<!--        </div>-->
+<!--        <div class="item item-chair-tp">-->
+<!--          <video poster="" id="chair-tp" autoplay controls muted loop playsinline height="100%">-->
+<!--            <source src="./static/videos/chair-tp.mp4"-->
+<!--                    type="video/mp4">-->
+<!--          </video>-->
+<!--        </div>-->
+<!--        <div class="item item-shiba">-->
+<!--          <video poster="" id="shiba" autoplay controls muted loop playsinline height="100%">-->
+<!--            <source src="./static/videos/shiba.mp4"-->
+<!--                    type="video/mp4">-->
+<!--          </video>-->
+<!--        </div>-->
+<!--        <div class="item item-fullbody">-->
+<!--          <video poster="" id="fullbody" autoplay controls muted loop playsinline height="100%">-->
+<!--            <source src="./static/videos/fullbody.mp4"-->
+<!--                    type="video/mp4">-->
+<!--          </video>-->
+<!--        </div>-->
+<!--        <div class="item item-blueshirt">-->
+<!--          <video poster="" id="blueshirt" autoplay controls muted loop playsinline height="100%">-->
+<!--            <source src="./static/videos/blueshirt.mp4"-->
+<!--                    type="video/mp4">-->
+<!--          </video>-->
+<!--        </div>-->
+<!--        <div class="item item-mask">-->
+<!--          <video poster="" id="mask" autoplay controls muted loop playsinline height="100%">-->
+<!--            <source src="./static/videos/mask.mp4"-->
+<!--                    type="video/mp4">-->
+<!--          </video>-->
+<!--        </div>-->
+<!--        <div class="item item-coffee">-->
+<!--          <video poster="" id="coffee" autoplay controls muted loop playsinline height="100%">-->
+<!--            <source src="./static/videos/coffee.mp4"-->
+<!--                    type="video/mp4">-->
+<!--          </video>-->
+<!--        </div>-->
+<!--        <div class="item item-toby">-->
+<!--          <video poster="" id="toby" autoplay controls muted loop playsinline height="100%">-->
+<!--            <source src="./static/videos/toby2.mp4"-->
+<!--                    type="video/mp4">-->
+<!--          </video>-->
+<!--        </div>-->
+<!--      </div>-->
+<!--    </div>-->
+<!--  </div>-->
+<!--</section>-->
+
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <!-- Abstract. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Recent advances in surface reconstruction for 3D
+              Gaussian Splatting (3DGS) have enabled remarkable geometric
+              accuracy. However, their performance degrades in photometrically ambiguous regions such as reflective and textureless
+              surfaces, where unreliable cues disrupt photometric consistency
+              and hinder accurate geometry estimation. Reflected light is often
+              partially polarized in a manner that reveals surface orientation,
+              making polarization an optic complement to photometric cues in
+              resolving such ambiguities.
+          </p>
+          <p>
+            Therefore, we propose PolarGS, an optics-aware extension of RGB-based 3DGS that leverages polarization as an optical prior to resolve photometric ambiguities
+            and enhance reconstruction accuracy. Specifically, we introduce
+            two complementary modules: a polarization-guided photometric
+            correction strategy, which ensures photometric consistency by
+            identifying reflective regions via the Degree of Linear Polarization
+            (DoLP) and refining reflective Gaussians with Color Refinement
+            Maps; and a polarization-enhanced Gaussian densification mechanism for textureless area geometry recovery, which integrates
+            both Angle and Degree of Linear Polarization (A/DoLP) into a
+            PatchMatch-based depth completion process. This enables the
+            back-projection and fusion of new Gaussians, leading to more
+            complete reconstruction.
+          </p>
+          <p> PolarGS is framework-agnostic and achieves superior geometric accuracy compared to state-of-theart methods.
+          </p>
+        </div>
+      </div>
+    </div>
+    <!--/ Abstract. -->
+
+    <!-- Paper video. -->
+<!--    <div class="columns is-centered has-text-centered">-->
+<!--      <div class="column is-four-fifths">-->
+<!--        <h2 class="title is-3">Video</h2>-->
+<!--        <div class="publication-video">-->
+<!--          <iframe src="https://www.youtube.com/embed/MrKrnHhk8IA?rel=0&amp;showinfo=0"-->
+<!--                  frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>-->
+<!--        </div>-->
+<!--      </div>-->
+<!--    </div>-->
+    <!--/ Paper video. -->
+
+        <!-- Paper Pipeline. -->
+  <div class="columns is-centered has-text-centered">
+    <div class="column is-four-fifths">
+      <h2 class="title is-3">Method</h2>
+      <img class="img-responsive" src="./static/images/pipeline.png" alt="Pipeline">
+      <div class="content has-text-justified">
+        <span class="Pipeline">Overview of <b>PolarGS</b>.
+        First, we preprocess polarized images to extract the s0 vector to initialize a Gaussian point
+cloud and compute the Polarimetric Reference Intensity (PRI). Based on PRI, we generate Color Refinement Maps (CRMs,
+i.e. Idiff and Ichro).
+        During <b>polar-guided photometric correction stage</b>, we localize reflective regions and optimize reflective
+Gaussians using reflective-aware loss function supervised by CRMs.
+        During <b>polar-enhanced Gaussian densification stage</b>, we
+integrate A/DoLP cues into the PatchMatch algorithm to predict depth maps, which are then back-projected into 3D space to
+generate new Gaussians. Finally, we apply TSDF fusion to rendered depth maps by α-blending for mesh extraction.
+        It should
+be noted that PolarGS is compatible with various mesh extraction strategies and can be integrated into existing pipelines
+      </span></div>
+    </div>
+  </div>
+      <!-- /Paper Pipeline. -->
+
+
+  </div>
+</section>
+
+
+<section class="section">
+  <div class="container is-max-desktop">
+
+
+    <!-- Animation. -->
+    <div class="columns is-centered">
+      <div class="column is-full">
+        <h2 class="title is-3">Visual Results</h2>
+
+
+        <!-- Re-rendering. -->
+<!--        <h3 class="title is-4">Re-rendering the input video</h3>-->
+        <div class="content has-text-justified">
+<!--          <p>-->
+<!--            Using <span class="dnerf">Nerfies</span>, you can re-render a video from a novel-->
+<!--            viewpoint such as a stabilized camera by playing back the training deformations.-->
+<!--          </p>-->
+        </div>
+        <div class="content has-text-centered">
+          <img src="./static/images/exp1.png" alt="Re-rendered View 1" width="100%" style="margin: 0 10px; border-radius: 8px;"/>
+          <img src="./static/images/exp2.png" alt="Re-rendered View 2" width="100%" style="margin: 0 10px; border-radius: 8px;"/>
+        </div>
+        <!--/ Re-rendering. -->
+
+      </div>
+    </div>
+    <!--/ Animation. -->
+
+
+    <!-- Concurrent Work. -->
+    <div class="columns is-centered">
+      <div class="column is-full-width">
+        <h2 class="title is-3">Related Links</h2>
+
+        <div class="content has-text-justified">
+          <p>
+            There's a lot of excellent work that was introduced about shape-from-polarization.
+          </p>
+          <p>
+            <a href="https://yukiumi13.github.io/gnerp_page/">GNeRP</a> extends NeRF-based surface learning to reflective scenes by introducing a Gaussian-based
+            normal representation in SDF fields, supervised with polarization priors.
+          </p>
+          <p>
+            <a href="https://yu-fei-han.github.io/NeRSP-project/">NeRSP</a> targets reflective surface reconstruction under sparse views.
+          </p>
+          <p>
+            <a href="https://arxiv.org/pdf/2409.14331">PISR</a> improves orthographic projection via a perspective polarimetric constraint.
+          </p>
+          <p>
+            <a href="https://sony.github.io/NeISF/">NeISF</a> and <a href="https://arxiv.org/pdf/2411.10189">NeISF++</a> first introduced neural rendering work that supports pBRDF decomposition modeling
+            multi-bounce polarized light paths, and supports multiple materials, such as opaque, dielectric,
+            dielectrics and conductors.
+          </p>
+        </div>
+      </div>
+    </div>
+    <!--/ Concurrent Work. -->
+
+  </div>
+</section>
+
+
+<!--<section class="section" id="BibTeX">-->
+<!--  <div class="container is-max-desktop content">-->
+<!--    <h2 class="title">BibTeX</h2>-->
+<!--    <pre><code>@article{park2021nerfies,-->
+<!--  author    = {Park, Keunhong and Sinha, Utkarsh and Barron, Jonathan T. and Bouaziz, Sofien and Goldman, Dan B and Seitz, Steven M. and Martin-Brualla, Ricardo},-->
+<!--  title     = {Nerfies: Deformable Neural Radiance Fields},-->
+<!--  journal   = {ICCV},-->
+<!--  year      = {2021},-->
+<!--}</code></pre>-->
+<!--  </div>-->
+<!--</section>-->
+
+
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <a class="icon-link"
+         href="./static/pdf/polargs.pdf">
+        <i class="fas fa-file-pdf"></i>
+      </a>
+      <a class="icon-link" href="https://superkeaibb.github.io/PolarGS" class="external-link" disabled>
+        <i class="fab fa-github"></i>
+      </a>
+    </div>
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            This website is licensed under a <a rel="license"
+                                                href="http://creativecommons.org/licenses/by-sa/4.0/">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+          <p>
+            We borrow the website <a
+              href="https://github.com/nerfies/nerfies.github.io">template</a> from this,
+            many thanks for their great help!
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
